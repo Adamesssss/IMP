@@ -20,7 +20,7 @@ public class WorkoutsController : ControllerBase
         _db = db;
     }
 
-    // GET /api/workouts – moje tréninky od nejnovějšího
+    // GET /api/workouts – tréninky od nejnovějšího
     [HttpGet]
     public async Task<List<WorkoutListItemDto>> GetMine()
     {
@@ -43,16 +43,12 @@ public class WorkoutsController : ControllerBase
             .ToListAsync();
     }
 
-    // GET /api/workouts/5 – jeden můj trénink se všemi cviky a sériemi
+    // GET /api/workouts/5 – jeden trénink se všemi cviky a sériemi
     [HttpGet("{id:int}")]
     public async Task<ActionResult<WorkoutDetailDto>> GetById(int id)
     {
         var userId = User.GetUserId();
-
-        var workout = await _db.Workouts
-            .Include(w => w.WorkoutExercises).ThenInclude(we => we.Exercise)
-            .Include(w => w.WorkoutExercises).ThenInclude(we => we.Sets)
-            .SingleOrDefaultAsync(w => w.Id == id && w.UserId == userId);
+        var workout = await LoadMineAsync(id, userId);
 
         if (workout == null)
             return NotFound();
@@ -66,25 +62,96 @@ public class WorkoutsController : ControllerBase
     {
         var userId = User.GetUserId();
 
-        // Všechny vybrané cviky musí existovat v databázi cviků.
+        if (!await AllExercisesExistAsync(request))
+            return ValidationProblem(ModelState);
+
+        var workout = new Workout { UserId = userId };
+        CopyFromRequest(workout, request);
+
+        _db.Workouts.Add(workout);
+        await _db.SaveChangesAsync();
+
+        // Načte trénink znovu i s názvy cviků a vrátí ho (201 Created).
+        var saved = await LoadMineAsync(workout.Id, userId);
+        return CreatedAtAction(nameof(GetById), new { id = workout.Id }, ToDetail(saved!));
+    }
+
+    // PUT /api/workouts/5 – úprava tréninku (datum, název, cviky i série)
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<WorkoutDetailDto>> Update(int id, CreateWorkoutRequest request)
+    {
+        var userId = User.GetUserId();
+
+        // Stejná podmínka jako u detailu: cizí trénink vypadá, jako by neexistoval.
+        var workout = await LoadMineAsync(id, userId);
+        if (workout == null)
+            return NotFound();
+
+        if (!await AllExercisesExistAsync(request))
+            return ValidationProblem(ModelState);
+
+        
+        // Vše se uloží jedním SaveChangesAsync, takže v databázi nezůstane polovičatý stav.
+        _db.WorkoutExercises.RemoveRange(workout.WorkoutExercises);
+        workout.WorkoutExercises.Clear();
+        CopyFromRequest(workout, request);
+
+        await _db.SaveChangesAsync();
+
+        var saved = await LoadMineAsync(id, userId);
+        return ToDetail(saved!);
+    }
+
+    // DELETE /api/workouts/5 – smazání tréninku
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var userId = User.GetUserId();
+
+        // Kontrola vlastníka je přímo v dotazu: najde se jen trénink přihlášeného uživatele.
+        var workout = await _db.Workouts.SingleOrDefaultAsync(w => w.Id == id && w.UserId == userId);
+        if (workout == null)
+            return NotFound();
+
+        // Cviky v tréninku a jejich série smaže databáze sama (kaskádové mazání).
+        _db.Workouts.Remove(workout);
+        await _db.SaveChangesAsync();
+
+        // 204 No Content = povedlo se, nic dalšího nevracím.
+        return NoContent();
+    }
+
+    // Pomocné metody
+
+    // Načte trénink jen tehdy když patří přihlášenému uživateli (jinak vrátí null).
+    private Task<Workout?> LoadMineAsync(int id, int userId)
+    {
+        return _db.Workouts
+            .Include(w => w.WorkoutExercises).ThenInclude(we => we.Exercise)
+            .Include(w => w.WorkoutExercises).ThenInclude(we => we.Sets)
+            .SingleOrDefaultAsync(w => w.Id == id && w.UserId == userId);
+    }
+
+    // Všechny vybrané cviky musí existovat v databázi cviků. Když ne, zapíše chybu do ModelState.
+    private async Task<bool> AllExercisesExistAsync(CreateWorkoutRequest request)
+    {
         var exerciseIds = request.Exercises.Select(e => e.ExerciseId).Distinct().ToList();
         var foundCount = await _db.Exercises.CountAsync(e => exerciseIds.Contains(e.Id));
-        if (foundCount != exerciseIds.Count)
-        {
-            ModelState.AddModelError(nameof(request.Exercises), "Některý z vybraných cviků neexistuje.");
-            return ValidationProblem(ModelState);
-        }
+        if (foundCount == exerciseIds.Count)
+            return true;
 
-        var workout = new Workout
-        {
-            UserId = userId,
-            Date = request.Date!.Value,
-            Name = string.IsNullOrWhiteSpace(request.Name) ? null : request.Name.Trim(),
-            Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
-            DurationMin = request.DurationMin,
-        };
+        ModelState.AddModelError(nameof(request.Exercises), "Některý z vybraných cviků neexistuje.");
+        return false;
+    }
 
-        // Pořadí cviků a čísla sérií dopočítá server podle pořadí v požadavku.
+    // Přenese údaje z požadavku do tréninku. Pořadí cviků a čísla sérií dopočítá server.
+    private static void CopyFromRequest(Workout workout, CreateWorkoutRequest request)
+    {
+        workout.Date = request.Date!.Value;
+        workout.Name = string.IsNullOrWhiteSpace(request.Name) ? null : request.Name.Trim();
+        workout.Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim();
+        workout.DurationMin = request.DurationMin;
+
         for (var i = 0; i < request.Exercises.Count; i++)
         {
             var exerciseRequest = request.Exercises[i];
@@ -106,17 +173,6 @@ public class WorkoutsController : ControllerBase
 
             workout.WorkoutExercises.Add(workoutExercise);
         }
-
-        _db.Workouts.Add(workout);
-        await _db.SaveChangesAsync();
-
-        // Načte trénink znovu i s názvy cviků a vrátí ho (201 Created).
-        var saved = await _db.Workouts
-            .Include(w => w.WorkoutExercises).ThenInclude(we => we.Exercise)
-            .Include(w => w.WorkoutExercises).ThenInclude(we => we.Sets)
-            .SingleAsync(w => w.Id == workout.Id);
-
-        return CreatedAtAction(nameof(GetById), new { id = saved.Id }, ToDetail(saved));
     }
 
     private static WorkoutDetailDto ToDetail(Workout w)
