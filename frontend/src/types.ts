@@ -1,4 +1,4 @@
-// Typy dat, která posílá backend. Odpovídají třídám v MyWorkout.Api/Dtos.
+// Typy dat, která posílá backend. odpovídají třídám v MyWorkout.Api/Dtos.
 
 export interface User {
   id: number
@@ -20,6 +20,19 @@ export interface Exercise {
   equipment: string | null
   difficulty: string | null
   description: string | null
+  rating: number | null
+  source: string | null
+}
+
+// Co posílá administrátor při přidání nebo úpravě cviku.
+export interface ExerciseRequest {
+  name: string
+  muscleGroup: string
+  equipment: string | null
+  difficulty: string | null
+  description: string | null
+  rating: number | null
+  source: string | null
 }
 
 export interface WorkoutListItem {
@@ -57,7 +70,7 @@ export interface WorkoutDetail {
   exercises: WorkoutExercise[]
 }
 
-// Co posílá při uložení nového tréninku.
+// Co se posílá při uložení tréninku (nový i úprava).
 export interface CreateWorkoutRequest {
   date: string
   name: string | null
@@ -67,4 +80,42 @@ export interface CreateWorkoutRequest {
     exerciseId: number
     sets: { reps: number; weightKg: number }[]
   }[]
+}
+
+export interface Profile {
+  email: string
+  displayName: string
+  heightCm: number | null
+  weightKg: number | null
+  level: string | null
+  goal: string | null
+}
+
+export interface ChatMessage {
+  id: number
+  role: 'user' | 'assistant'
+  content: string
+  createdAt: string
+}
+
+export interface AiContext {
+  goal: string | null
+  level: string | null
+  weightKg: number | null
+  recentWorkoutCount: number
+}
+
+export interface ChatHistory {
+  configured: boolean
+  limit: number
+  remaining: number
+  context: AiContext
+  messages: ChatMessage[]
+}
+
+export interface ChatReply {
+  userMessage: ChatMessage
+  reply: ChatMessage
+  limit: number
+  remaining: number
 }

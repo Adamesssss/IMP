@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError, apiFetch } from '../api'
 import { formatKg, todayIso } from '../format'
 import type { CreateWorkoutRequest, Exercise, WorkoutDetail } from '../types'
 
-// Série a cviky ve formuláři držím jako text (tak jak je uživatel napsal).
-// Na čísla je převedu až při uložení.
+// Série a cviky ve formuláři se drží jako text (tak jak je uživatel napsal).
+// Na čísla se převedou až při uložení.
 interface SetForm {
   reps: string
   weightKg: string
@@ -16,8 +16,12 @@ interface ExerciseForm {
   sets: SetForm[]
 }
 
-export default function NewWorkoutPage() {
+// Formulář pro nový trénink (/treninky/novy) i pro úpravu existujícího (/treninky/5/upravit).
+export default function WorkoutFormPage() {
   const navigate = useNavigate()
+  // V režimu úprav je v adrese id tréninku, u nového tréninku id chybí.
+  const { id } = useParams()
+  const isEdit = id !== undefined
 
   const [allExercises, setAllExercises] = useState<Exercise[]>([])
   const [date, setDate] = useState(todayIso())
@@ -29,13 +33,37 @@ export default function NewWorkoutPage() {
   const [errors, setErrors] = useState<string[]>([])
   const [showFieldErrors, setShowFieldErrors] = useState(false)
   const [saving, setSaving] = useState(false)
+  // U úpravy se nejdřív načte uložený trénink, do té doby se formulář neukazuje.
+  const [loaded, setLoaded] = useState(!isEdit)
 
-  // Po otevření stránky načtu databázi cviků pro výběr.
+  // Po otevření stránky se načte databáze cviků pro výběr.
+  // V režimu úprav k tomu i uložený trénink a je jím předvyplněný formulář.
   useEffect(() => {
-    apiFetch<Exercise[]>('/api/exercises')
-      .then(setAllExercises)
-      .catch(() => setErrors(['Nepodařilo se načíst databázi cviků.']))
-  }, [])
+    async function load() {
+      try {
+        const exercises = await apiFetch<Exercise[]>('/api/exercises')
+        setAllExercises(exercises)
+        if (!isEdit) return
+
+        const workout = await apiFetch<WorkoutDetail>(`/api/workouts/${id}`)
+        setDate(workout.date)
+        setName(workout.name ?? '')
+        setDurationMin(workout.durationMin ? String(workout.durationMin) : '')
+        setNote(workout.note ?? '')
+        setItems(
+          workout.exercises.map((ex) => ({
+            // Celý cvik (název, skupina…) najdu v načtené databázi cviků.
+            exercise: exercises.find((e) => e.id === ex.exerciseId)!,
+            sets: ex.sets.map((s) => ({ reps: String(s.reps), weightKg: String(s.weightKg) })),
+          })),
+        )
+        setLoaded(true)
+      } catch (err) {
+        setErrors(err instanceof ApiError ? err.messages : ['Nepodařilo se načíst data.'])
+      }
+    }
+    load()
+  }, [id, isEdit])
 
   // ---------- Úpravy formuláře ----------
 
@@ -145,7 +173,10 @@ export default function NewWorkoutPage() {
 
     setSaving(true)
     try {
-      const saved = await apiFetch<WorkoutDetail>('/api/workouts', { method: 'POST', body })
+      // Nový trénink: POST /api/workouts, úprava: PUT /api/workouts/5. Tělo požadavku je stejné.
+      const saved = isEdit
+        ? await apiFetch<WorkoutDetail>(`/api/workouts/${id}`, { method: 'PUT', body })
+        : await apiFetch<WorkoutDetail>('/api/workouts', { method: 'POST', body })
       navigate(`/treninky/${saved.id}`, { state: { justSaved: true } })
     } catch (err) {
       setErrors(err instanceof ApiError ? err.messages : ['Trénink se nepodařilo uložit.'])
@@ -156,13 +187,27 @@ export default function NewWorkoutPage() {
 
   // Cviky seskupené podle svalové skupiny pro rozbalovací seznam.
   const groups = [...new Set(allExercises.map((e) => e.muscleGroup))]
+  // Kam vede „Zpět“ a „Zrušit“: u úpravy zpět na detail, u nového na seznam.
+  const backTo = isEdit ? `/treninky/${id}` : '/treninky'
+
+  // Úprava: dokud se trénink nenačte, ukáže jen stav načítání (nebo chybu).
+  if (!loaded) {
+    return (
+      <div className="narrow">
+        <Link to={backTo} className="back-link">
+          ← Zpět
+        </Link>
+        {errors.length > 0 ? <div className="error-box">{errors[0]}</div> : <p className="muted">Načítám…</p>}
+      </div>
+    )
+  }
 
   return (
     <form className="narrow" onSubmit={handleSubmit} noValidate>
-      <Link to="/treninky" className="back-link">
-        ← Zpět na tréninky
+      <Link to={backTo} className="back-link">
+        {isEdit ? '← Zpět na detail tréninku' : '← Zpět na tréninky'}
       </Link>
-      <h1>Nový trénink</h1>
+      <h1>{isEdit ? 'Upravit trénink' : 'Nový trénink'}</h1>
 
       <div className="card stack">
         <div className="row wrap">
@@ -304,11 +349,11 @@ export default function NewWorkoutPage() {
           {setCount >= 1 && setCount <= 4 ? 'série' : 'sérií'}
         </div>
         <div className="row">
-          <Link to="/treninky" className="btn btn-secondary">
+          <Link to={backTo} className="btn btn-secondary">
             Zrušit
           </Link>
           <button className="btn btn-primary" disabled={saving}>
-            {saving ? 'Ukládám…' : 'Uložit trénink'}
+            {saving ? 'Ukládám…' : isEdit ? 'Uložit změny' : 'Uložit trénink'}
           </button>
         </div>
       </div>

@@ -8,6 +8,8 @@ export interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>
   register: (data: RegisterData) => Promise<void>
   logout: () => void
+  // Po uložení profilu přepíše údaje o uživateli (např. nové jméno v menu).
+  updateUser: (user: User) => void
 }
 
 export interface RegisterData {
