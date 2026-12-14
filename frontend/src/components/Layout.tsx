@@ -1,14 +1,14 @@
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../authContext'
 
-// Položky menu podle designu. Hotové jsou zatím jen Tréninky, zbytek bude ještě přibývat
+// Položky menu podle designu.
 const MENU = [
   { label: 'Hlavní stránka', to: null },
   { label: 'Tréninky', to: '/treninky' },
-  { label: 'Cviky', to: null },
+  { label: 'Cviky', to: '/cviky' },
   { label: 'Statistiky', to: null },
-  { label: 'AI trenér', to: null },
-  { label: 'Profil', to: null },
+  { label: 'AI trenér', to: '/ai-trener' },
+  { label: 'Profil', to: '/profil' },
 ]
 
 export default function Layout() {

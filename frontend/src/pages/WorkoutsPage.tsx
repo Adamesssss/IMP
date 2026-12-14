@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { ApiError, apiFetch } from '../api'
 import { dayAndMonth, formatKg } from '../format'
 import type { WorkoutListItem } from '../types'
 
-// Seznam mých tréninků od nejnovějšího (v designu záložka Historie).
+// Seznam tréninků od nejnovějšího (v designu záložka Historie).
 export default function WorkoutsPage() {
+  // Po smazání tréninku sem detail pošle informaci { deleted: true }.
+  const location = useLocation()
+  const justDeleted = (location.state as { deleted?: boolean } | null)?.deleted === true
   const [workouts, setWorkouts] = useState<WorkoutListItem[] | null>(null)
   const [error, setError] = useState('')
 
@@ -27,6 +30,7 @@ export default function WorkoutsPage() {
         </Link>
       </div>
 
+      {justDeleted && <div className="success-box">Trénink byl smazán.</div>}
       {error && <div className="error-box">{error}</div>}
       {workouts === null && !error && <p className="muted">Načítám…</p>}
 
@@ -65,7 +69,7 @@ export default function WorkoutsPage() {
   )
 }
 
-//obě funkce zajistují správnou češtinu
+//obě funkce zajištují správnou češtinu
 
 // Čeština: 1 cvik, 2–4 cviky, 5+ cviků
 function pluralCviky(n: number) {

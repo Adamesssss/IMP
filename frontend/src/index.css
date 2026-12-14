@@ -477,6 +477,98 @@ input.invalid {
   text-align: center;
 }
 
+/* ---------- Potvrzovací okno (smazání) ---------- */
+.btn-danger-solid {
+  background: var(--chyba);
+  color: #fff;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 29, 26, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 10;
+}
+
+.dialog {
+  max-width: 440px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dialog-buttons {
+  justify-content: flex-end;
+}
+
+/* ---------- Databáze cviků ---------- */
+.filters {
+  align-items: flex-end;
+}
+
+.exercise-card p {
+  margin: 0;
+}
+
+.rating {
+  background: var(--akcent-svetly);
+  color: var(--akcent-text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.exercise-form {
+  border-color: var(--akcent);
+}
+
+/* ---------- AI trenér ---------- */
+.ai-context {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 20px;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bubble {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  white-space: pre-wrap;
+  line-height: 1.45;
+}
+
+.bubble-user {
+  align-self: flex-end;
+  background: var(--akcent);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.bubble-ai {
+  align-self: flex-start;
+  background: var(--karta);
+  border: 1px solid var(--okraj);
+  border-bottom-left-radius: 4px;
+}
+
+.suggestions {
+  justify-content: center;
+}
+
 /* ---------- Mobil: menu nahoře místo vlevo ---------- */
 @media (max-width: 760px) {
   .app {
@@ -517,5 +609,9 @@ input.invalid {
 
   h1 {
     font-size: 24px;
+  }
+
+  .bubble {
+    max-width: 92%;
   }
 }
