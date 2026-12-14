@@ -22,6 +22,10 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 
 builder.Services.AddScoped<TokenService>();
 
+// AI trenér: HTTP klient pro Claude API (čeká nejvýš 60 s) a sestavení pokynu z dat uživatele
+builder.Services.AddHttpClient<AiTrainerClient>(client => client.Timeout = TimeSpan.FromSeconds(60));
+builder.Services.AddScoped<AiPromptBuilder>();
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

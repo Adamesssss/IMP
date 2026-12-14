@@ -16,6 +16,7 @@ public class AppDbContext : DbContext
     public DbSet<Workout> Workouts => Set<Workout>();
     public DbSet<WorkoutExercise> WorkoutExercises => Set<WorkoutExercise>();
     public DbSet<WorkoutSet> Sets => Set<WorkoutSet>();
+    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -74,6 +75,19 @@ public class AppDbContext : DbContext
             e.HasOne(s => s.WorkoutExercise)
                 .WithMany(we => we.Sets)
                 .HasForeignKey(s => s.WorkoutExerciseId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ChatMessage>(e =>
+        {
+            e.Property(m => m.Role).HasMaxLength(20).IsRequired();
+            e.Property(m => m.Content).IsRequired();
+            // Index zrychlí načtení historie a počítání zpráv za poslední hodinu.
+            e.HasIndex(m => new { m.UserId, m.CreatedAt });
+            // Smazání uživatele smaže i jeho konverzaci s AI trenérem.
+            e.HasOne(m => m.User)
+                .WithMany()
+                .HasForeignKey(m => m.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }
