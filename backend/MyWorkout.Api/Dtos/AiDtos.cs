@@ -19,22 +19,12 @@ public class ChatMessageDto
     public DateTime CreatedAt { get; set; }
 }
 
-// Co o uživateli AI trenér ví (zobrazuje se na stránce AI trenér).
-public class AiContextDto
-{
-    public string? Goal { get; set; }
-    public string? Level { get; set; }
-    public decimal? WeightKg { get; set; }
-    public int RecentWorkoutCount { get; set; }
-}
-
 // Odpověď na GET /api/ai/chat: historie konverzace a stav limitu.
 public class ChatHistoryDto
 {
     public bool Configured { get; set; }
     public int Limit { get; set; }
     public int Remaining { get; set; }
-    public AiContextDto Context { get; set; } = new();
     public List<ChatMessageDto> Messages { get; set; } = new();
 }
 

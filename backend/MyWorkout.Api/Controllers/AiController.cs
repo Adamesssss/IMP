@@ -29,7 +29,7 @@ public class AiController : ControllerBase
         _limitPerHour = config.GetValue("Ai:MessagesPerHour", 20);
     }
 
-    // GET /api/ai/chat – historie konverzace, kolik zpráv zbývá a co AI ví
+    // GET /api/ai/chat – historie konverzace a kolik zpráv zbývá
     [HttpGet("chat")]
     public async Task<ChatHistoryDto> GetChat()
     {
@@ -49,7 +49,6 @@ public class AiController : ControllerBase
             Configured = _ai.IsConfigured,
             Limit = _limitPerHour,
             Remaining = _limitPerHour - await CountUsedInLastHourAsync(userId),
-            Context = await _prompts.GetContextAsync(userId),
             Messages = messages.Select(ToDto).ToList(),
         };
     }

@@ -2,11 +2,10 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using MyWorkout.Api.Data;
-using MyWorkout.Api.Dtos;
 
 namespace MyWorkout.Api.Services;
 
-// Sestaví systémový pokyn (system prompt) pro AI trenéra z dat přihlášeného uživatele.
+// Sestaví system prompt pro AI trenéra z dat přihlášeného uživatele.
 // Posílají se jen data potřebná pro odpověď: cíl, úroveň, výška, hmotnost a poslední tréninky.
 
 public class AiPromptBuilder
@@ -20,21 +19,6 @@ public class AiPromptBuilder
     public AiPromptBuilder(AppDbContext db)
     {
         _db = db;
-    }
-
-    // Co o uživateli AI ví – stejné údaje se zobrazují na stránce AI trenér.
-    public async Task<AiContextDto> GetContextAsync(int userId)
-    {
-        var user = await _db.Users.SingleAsync(u => u.Id == userId);
-        var workoutCount = await _db.Workouts.CountAsync(w => w.UserId == userId);
-
-        return new AiContextDto
-        {
-            Goal = user.Goal,
-            Level = user.Level,
-            WeightKg = user.WeightKg,
-            RecentWorkoutCount = Math.Min(workoutCount, RecentWorkoutCount),
-        };
     }
 
     public async Task<string> BuildSystemPromptAsync(int userId)
