@@ -567,46 +567,108 @@ input.invalid {
   justify-content: center;
 }
 
-/* ---------- Mobil: menu nahoře místo vlevo ---------- */
+/* ---------- Mobil: horní lišta a spodní navigace podle návrhu ---------- */
+/* Na počítači jsou mobilní lišty i prvky jen pro mobil skryté. */
+.mobile-header,
+.bottom-nav,
+.mobile-only {
+  display: none;
+}
+
 @media (max-width: 760px) {
   .app {
     flex-direction: column;
   }
 
+  /* Postranní menu na mobilu nahrazují horní a spodní lišta. */
   .sidebar {
-    width: 100%;
-    border-right: none;
-    border-bottom: 1px solid var(--okraj);
-    padding: 12px 16px;
-    gap: 12px;
-    /* Na mobilu je menu nahoře a posouvá se se stránkou. */
-    position: static;
-    height: auto;
-    overflow-y: visible;
+    display: none;
   }
 
-  .sidebar nav {
-    flex-direction: row;
-    overflow-x: auto;
-  }
-
-  .menu-item {
-    white-space: nowrap;
-  }
-
-  .sidebar-user {
-    flex-direction: row;
+  .mobile-header {
+    display: flex;
     align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--karta);
+    border-bottom: 1px solid var(--okraj);
+    /* Horní lišta zůstává při posouvání nahoře. */
+    position: sticky;
+    top: 0;
+    z-index: 5;
   }
 
-  .sidebar-user .btn-small {
-    margin-top: 0;
-    margin-left: auto;
+  .mobile-logo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
   }
 
+  .mobile-logo svg {
+    color: var(--akcent);
+  }
+
+  .avatar-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--pozadi);
+    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Spodní lišta je pořád vidět u spodního okraje obrazovky. */
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    background: var(--karta);
+    border-top: 1px solid var(--okraj);
+    padding: 6px 0 8px;
+  }
+
+  .bottom-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    color: var(--text-tlumeny);
+    text-decoration: none;
+  }
+
+  .bottom-item.active {
+    color: var(--akcent);
+    font-weight: 600;
+  }
+
+  .bottom-item.disabled {
+    color: var(--okraj-pole);
+  }
+
+  /* Prvky, které jsou jen na mobilu (třeba odkaz na databázi cviků). */
+  .mobile-only {
+    display: inline-block;
+  }
+
+  /* Dole je místo, aby spodní lišta nezakryla konec stránky. */
   .content {
-    padding: 16px;
+    padding: 16px 16px 88px;
   }
 
   h1 {

@@ -25,9 +25,15 @@ export default function WorkoutsPage() {
           <h1>Tréninky</h1>
           <p className="muted">Odcvičené tréninky od nejnovějšího</p>
         </div>
-        <Link to="/treninky/novy" className="btn btn-primary">
-          + Nový trénink
-        </Link>
+        <div className="row">
+          {/* Na mobilu není Cviky ve spodní liště, proto je odkaz tady. */}
+          <Link to="/cviky" className="btn btn-secondary mobile-only">
+            Databáze cviků
+          </Link>
+          <Link to="/treninky/novy" className="btn btn-primary">
+            + Nový trénink
+          </Link>
+        </div>
       </div>
 
       {justDeleted && <div className="success-box">Trénink byl smazán.</div>}

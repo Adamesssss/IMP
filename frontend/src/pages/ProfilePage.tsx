@@ -6,7 +6,7 @@ import type { Profile } from '../types'
 
 // Profil uživatele. Cíl, úroveň a hmotnost využívá AI trenér.
 export default function ProfilePage() {
-  const { user, updateUser } = useAuth()
+  const { user, updateUser, logout } = useAuth()
 
   const [email, setEmail] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -145,7 +145,11 @@ export default function ProfilePage() {
         </div>
       )}
 
-      <div>
+      {/* Podle návrhu je v profilu i odhlášení (na mobilu jediné místo, kde je). */}
+      <div className="row space-between">
+        <button type="button" className="btn btn-secondary" onClick={logout}>
+          Odhlásit se
+        </button>
         <button className="btn btn-primary" disabled={saving}>
           {saving ? 'Ukládám…' : 'Uložit profil'}
         </button>
