@@ -64,6 +64,11 @@ a {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  /* Menu zůstává na místě, posouvá se jen obsah vpravo. */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .sidebar nav {
@@ -530,13 +535,6 @@ input.invalid {
 }
 
 /* ---------- AI trenér ---------- */
-.ai-context {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 20px;
-}
-
 .chat {
   display: flex;
   flex-direction: column;
@@ -581,6 +579,10 @@ input.invalid {
     border-bottom: 1px solid var(--okraj);
     padding: 12px 16px;
     gap: 12px;
+    /* Na mobilu je menu nahoře a posouvá se se stránkou. */
+    position: static;
+    height: auto;
+    overflow-y: visible;
   }
 
   .sidebar nav {

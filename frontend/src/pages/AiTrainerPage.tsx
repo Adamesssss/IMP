@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
 import { ApiError, apiFetch } from '../api'
-import { formatKg } from '../format'
 import type { ChatHistory, ChatMessage, ChatReply } from '../types'
 
 // Návrhy otázek, které se ukážou, když konverzace ještě nezačala.
@@ -56,7 +54,6 @@ export default function AiTrainerPage() {
     return error ? <div className="error-box">{error}</div> : <p className="muted">Načítám…</p>
   }
 
-  const ctx = chat.context
   const canSend = chat.configured && chat.remaining > 0 && !sending
 
   return (
@@ -64,19 +61,6 @@ export default function AiTrainerPage() {
       <div>
         <h1>AI trenér</h1>
         <p className="muted">Ptej se na trénink, výživu a regeneraci. Odpovědi jsou doporučení, nenahrazují lékaře.</p>
-      </div>
-
-      <div className="card ai-context">
-        <div className="bold">Co o tobě trenér ví</div>
-        <div className="muted small">
-          Cíl: {ctx.goal ?? 'neuvedeno'} · Úroveň: {ctx.level ?? 'neuvedeno'} · Hmotnost:{' '}
-          {ctx.weightKg ? formatKg(ctx.weightKg) : 'neuvedeno'} · Posledních tréninků: {ctx.recentWorkoutCount}
-        </div>
-        {(!ctx.goal || !ctx.level) && (
-          <div className="small">
-            <Link to="/profil">Doplň cíl a úroveň v profilu</Link>, ať jsou doporučení přesnější.
-          </div>
-        )}
       </div>
 
       {!chat.configured && <div className="error-box">AI trenér zatím není na serveru nastavený.</div>}
@@ -132,4 +116,4 @@ export default function AiTrainerPage() {
       </form>
     </div>
   )
-}
+} 

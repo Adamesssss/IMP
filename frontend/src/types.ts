@@ -98,18 +98,10 @@ export interface ChatMessage {
   createdAt: string
 }
 
-export interface AiContext {
-  goal: string | null
-  level: string | null
-  weightKg: number | null
-  recentWorkoutCount: number
-}
-
 export interface ChatHistory {
   configured: boolean
   limit: number
   remaining: number
-  context: AiContext
   messages: ChatMessage[]
 }
 
